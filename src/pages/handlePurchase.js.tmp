@@ -1,0 +1,92 @@
+  const handlePurchase = async (packageId, price) => {
+    if (!deviceId) {
+      setError("Device ID missing. Please log in again.");
+      return;
+    }
+
+    try {
+      // Clear any previous errors
+      setError("");
+
+      // Generate a shorter customer ID from deviceId
+      const customerId = deviceId.toString().slice(0, 20); // Limit to 20 characters
+
+      console.log("Processing purchase with:", {
+        originalDeviceId: deviceId,
+        truncatedCustomerId: customerId,
+        packageId,
+        price
+      });
+
+      // Create the purchase
+      const response = await axiosInstance.post("/purchase/initiate", {
+        packageId,
+        price,
+        deviceId,
+        customer_id: customerId // Use truncated ID for customer_id field
+      });
+
+      console.log("Purchase initiation response:", response.data);
+
+      // For demo/testing: Simulate immediate payment completion
+      if (response.data.purchaseId) {
+        console.log("Processing payment webhook with:", {
+          purchaseId: response.data.purchaseId,
+          deviceId,
+          customer_id: customerId,
+          transactionId: response.data.transactionId,
+        });
+
+        const webhookResponse = await axiosInstance.post(
+          `/purchase/webhook/payment-success`,
+          {
+            purchaseId: response.data.purchaseId,
+            deviceId,
+            customer_id: customerId,
+            transactionId: response.data.transactionId,
+          }
+        );
+
+        console.log("Payment webhook response:", webhookResponse.data);
+
+        // Refresh both session status and purchase history
+        await Promise.all([fetchSessionStatus(), fetchPurchaseHistory()]);
+
+        alert("Purchase completed successfully! Your time has been credited.");
+      } else {
+        setError("Purchase initiation failed - no purchase ID received");
+      }
+    } catch (err) {
+      console.error("Purchase error details:", {
+        message: err.message,
+        response: err.response?.data,
+        status: err.response?.status,
+      });
+
+      if (err.response?.status === 401) {
+        setError("Your session has expired. Please log in again.");
+        navigate("/customer/login");
+      } else if (err.response?.status === 400) {
+        setError(
+          err.response.data.message ||
+            "Invalid purchase request. Please check the package details."
+        );
+      } else if (err.response?.status === 404) {
+        setError("Package not found. Please refresh the page and try again.");
+      } else if (err.response?.status === 409) {
+        setError("You already have an active purchase in progress.");
+      } else if (err.response?.status === 500) {
+        console.error("Server error details:", err.response.data);
+        if (err.response?.data?.error?.includes("Data too long")) {
+          setError("There was an issue with the device ID format. Please try logging out and back in.");
+        } else {
+          setError("An unexpected error occurred. Please try again later.");
+        }
+      } else {
+        setError(
+          err.response?.data?.message ||
+            "Purchase failed. Please try again later."
+        );
+      }
+    }
+  };

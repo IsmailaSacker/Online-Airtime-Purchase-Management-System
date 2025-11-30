@@ -7,9 +7,21 @@
 
 # testing
 /coverage
+/server/config
+/server/docs
+/server/debug
+/server/migrations
+/server/scripts
+/server/.env
+/server/node_modules
+/server/node.js
+/server/test-analytics.js
+/server/config
 
 # production
-/build
+/builgit add .
+/src/_tests_
+/src/AGENT_ROLE_SETUP.md
 
 # misc
 .DS_Store

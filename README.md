@@ -1,70 +1,125 @@
-# Getting Started with Create React App
+# Online Airtime — React + Node.js platform for MAC-based session & airtime management
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+A developer-focused system for allocating time, tracking MAC-based device sessions, and auditing admin actions. Built with React, Express, and MySQL (BINARY UUIDs, JWT auth).
 
-## Available Scripts
+**Stack:**
 
-In the project directory, you can run:
+- Frontend: React (Create React App)
+- Backend: Node.js (Express)
+- DB: MySQL (with BINARY(16) UUID storage)
+- Other: axios, dotenv, mysql2, bcrypt, jsonwebtoken
 
-### `npm start`
+**Repository structure (important files):**
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in your browser.
+- `server/` - Express API and server-side code
+  - `server.js` - App entry point for backend
+  - `controllers/` - Express route handlers
+  - `services/dbService.js` - Database helpers and queries
+  - `routes/` - Route definitions
+  - `config/` - DB and other configuration helpers
+- `src/` - React frontend
+  - `src/components` - React components (Admin, Auth, Layout)
+  - `src/api/axiosInstance.js` - configured axios instance for API calls
+  - `src/App.js`, `src/index.js` - app bootstrap
+- `public/` - React public assets
 
-The page will reload when you make changes.\
-You may also see any lint errors in the console.
+**Quick Start (development)**
 
-### `npm test`
+1. Install dependencies for both frontend and backend (project root):
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```powershell
+# From project root
+npm install
+# Then install server dependencies (if separated)
+cd server
+npm install
+cd ..
+```
 
-### `npm run build`
+2. Create a `.env` file in `server/` (and optionally in project root) with required variables. See "Environment Variables" below.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+3. Start the backend and frontend (two terminals):
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+```powershell
+# Terminal 1: start backend
+cd server
+npm start
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+# Terminal 2: start frontend
+cd ..
 
-### `npm run eject`
+```
 
-**Note: this is a one-way operation. Once you `eject`, you can't go back!**
+The React dev server runs by default on `http://localhost:3000` and the API server uses port `3002` (or the value in your `.env`).
 
-If you aren't satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+**Environment Variables**
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you're on your own.
+Create a `.env` file under `server/` and include the following (example names — update to match your local DB):
 
-You don't have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn't feel obligated to use this feature. However we understand that this tool wouldn't be useful if you couldn't customize it when you are ready for it.
+```
+DB_HOST=localhost
+DB_USER=root
+DB_PASSWORD=your_password
+DB_NAME=online_airtime_db
+DB_PORT=3306
+PORT=3002
+JWT_SECRET=your_jwt_secret
+NODE_ENV=development
+```
 
-## Learn More
+If you use different connection strings or a managed DB, set values accordingly.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+**Database & Migrations**
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+- The app expects a MySQL database. `server/services/dbService.js` includes initialization logic that attempts to create missing tables and run light initialization checks at startup.
+- UUIDs are stored in `BINARY(16)` for efficiency; the helper functions `uuidToBinary` and `binaryToUuid` perform conversions.
+- If you change the schema in production, prefer writing an explicit SQL migration rather than relying on the automatic `ALTER TABLE` behavior in `dbService`.
 
-### Code Splitting
+**Running Tests**
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/code-splitting](https://facebook.github.io/create-react-app/docs/code-splitting)
+- The repo includes limited unit tests for React (Create React App default). Run:
 
-### Analyzing the Bundle Size
+```powershell
+npm test
+```
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size](https://facebook.github.io/create-react-app/docs/analyzing-the-bundle-size)
+**Common Tasks & Commands**
 
-### Making a Progressive Web App
+- Start backend (server directory): `npm start` (runs `server/server.js`)
+- Start frontend: `npm start` (from project root)
+- Lint/format: depends on your local tools (not included by default)
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app](https://facebook.github.io/create-react-app/docs/making-a-progressive-web-app)
+**Admin features**
 
-### Advanced Configuration
+- Staff management (create/edit/delete admin/manager/agent accounts)
+- Customer management - list customers, allocate airtime, suspend/reactivate, delete
+- Device session handling by MAC address
+- Packages (time bundles) creation and management
+- Activity logging and audit trail for important admin actions
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/advanced-configuration](https://facebook.github.io/create-react-app/docs/advanced-configuration)
+**Security notes**
 
-### Deployment
+- Ensure `JWT_SECRET` is unique in production.
+- Use HTTPS when deploying the app.
+- Use secure credentials for the DB and restrict access to DB server.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/deployment](https://facebook.github.io/create-react-app/docs/deployment)
+**Contribution**
 
-### `npm run build` fails to minify
+- Fork the repo, open a feature branch, and submit PRs with clear descriptions and tests where applicable.
+- For database migrations, add SQL migration files and update `server/services/dbService.js` initialization if needed.
 
-This section has moved here: [https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify](https://facebook.github.io/create-react-app/docs/troubleshooting#npm-run-build-fails-to-minify)
+**Troubleshooting**
+
+- Backend exit code 1: check `server` terminal logs for stack traces. Common causes are:
+  - DB credentials incorrect in `.env`
+  - DB server not running
+  - Port already in use
+- Frontend compile errors: check console for missing imports or syntax errors. A formatter may have changed code — revert or fix errors as indicated.
+
+**Contact & Support**
+
+If you need additional help implementing features or preparing production deployments, open an issue in this repository or reach out to the maintainer.
+
+---
+
+_Last updated: November 30, 2025_
